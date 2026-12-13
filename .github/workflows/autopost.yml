@@ -1,0 +1,60 @@
+name: autopost
+
+# Posts a queued, already-edited video to YouTube Shorts, Instagram Reels and TikTok.
+# Started by `python -m autopost.queue out/<clip>/` (or by hand from the Actions tab).
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: "Queue item id (asset name without extension)"
+        required: true
+      only:
+        description: "Optional: post to only these platforms, e.g. 'youtube tiktok'"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # to download/delete the queued release assets
+
+concurrency: autopost
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      ITEM: ${{ inputs.item }}
+      ONLY: ${{ inputs.only }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Download queued video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p queue
+          [[ "$ITEM" =~ ^[0-9A-Za-z_-]+$ ]] || { echo "bad item id"; exit 1; }
+          gh release download autopost-queue -p "$ITEM.*" -D queue
+          ls -la queue
+      - name: Post
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+        run: |
+          python -m autopost.post "queue/$ITEM.mp4" "queue/$ITEM.json" ${ONLY:+--only $ONLY}
+      - name: Remove video from the queue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete-asset autopost-queue "$ITEM.mp4" -y
+          gh release delete-asset autopost-queue "$ITEM.json" -y

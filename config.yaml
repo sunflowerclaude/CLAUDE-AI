@@ -1,0 +1,28 @@
+# ---- Editing style ----
+edit:
+  fps: 30
+  max_gap: 0.28          # pauses longer than this (seconds) get cut
+  pad_in: 0.05           # keep a little air before each phrase
+  pad_out: 0.10          # ...and after
+  drop_fillers: true     # cut "um", "uh", ...
+  punch_zoom: 1.12       # alternate jump cuts between 1.0 and this zoom
+  big_moments_per_15s: 1 # loudest reactions get a hard zoom + shake + boom
+  whips: 2               # whip transitions (with whoosh) on this many cuts
+  hook_seconds: 2.6      # how long the hook title stays on screen
+  caption_words: 3       # max words per caption group
+  sfx: true
+
+# ---- Posting ----
+post:
+  hashtags: ["#shorts", "#reaction", "#funny"]   # always appended
+  youtube:
+    enabled: true
+    privacy: public        # public | unlisted | private
+    category_id: "24"      # 24 = Entertainment
+  instagram:
+    enabled: true
+    share_to_feed: true
+  tiktok:
+    enabled: true
+    mode: direct           # direct = publish now, draft = send to your TikTok inbox to finish in-app
+    privacy: PUBLIC_TO_EVERYONE   # unaudited TikTok apps are forced to SELF_ONLY

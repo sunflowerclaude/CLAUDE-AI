@@ -1,0 +1,8 @@
+inbox/
+out/
+work/
+*.mp4
+*.mov
+*.wav
+.env
+__pycache__/
